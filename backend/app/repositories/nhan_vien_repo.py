@@ -1,23 +1,61 @@
-"""[Thành viên C] UC09 QuanLyNhanVien – ràng buộc liên quan: RB1, RB3, RB17
-    TẦNG TRUY CẬP DỮ LIỆU: chỉ truy vấn/ghi DB. Xem repositories/ban_repo.py làm mẫu.
+"""UC09 - Quản lý nhân viên.
+Tầng truy cập dữ liệu.
+Thành viên: Phan Lê Mỹ Huyền.
 """
-from sqlalchemy.orm import Session  # noqa: F401
+
+from sqlalchemy import select
+
+from app.models import NhanVien
 
 
+# 1. Lấy danh sách tất cả nhân viên
 def list_all(db):
-    raise NotImplementedError("TODO: nhan_vien_repo.list_all")
+    query = select(NhanVien).order_by(
+        NhanVien.MaNV
+    )
 
+    return list(db.scalars(query))
+
+
+# 2. Tìm nhân viên theo mã nhân viên
 def get(db, ma_nv):
-    raise NotImplementedError("TODO: nhan_vien_repo.get")
+    return db.get(NhanVien, ma_nv)
 
+
+# 3. Tìm nhân viên theo tên đăng nhập
 def find_by_ten_dang_nhap(db, ten):
-    raise NotImplementedError("TODO: nhan_vien_repo.find_by_ten_dang_nhap")
+    query = select(NhanVien).where(
+        NhanVien.TenDangNhap == ten
+    )
 
+    return db.scalar(query)
+
+
+# 4. Tìm nhân viên theo số điện thoại
 def find_by_sdt(db, sdt):
-    raise NotImplementedError("TODO: nhan_vien_repo.find_by_sdt")
+    query = select(NhanVien).where(
+        NhanVien.SDT == sdt
+    )
 
+    return db.scalar(query)
+
+
+# 5. Thêm nhân viên mới
 def add(db, nv):
-    raise NotImplementedError("TODO: nhan_vien_repo.add")
+    db.add(nv)
 
+    return save(db, nv)
+
+
+# 6. Lưu thay đổi thông tin nhân viên
 def save(db, nv):
-    raise NotImplementedError("TODO: nhan_vien_repo.save")
+    try:
+        db.commit()
+
+    except Exception:
+        db.rollback()
+        raise
+
+    db.refresh(nv)
+
+    return nv

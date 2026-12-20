@@ -42,3 +42,34 @@ def doi_trang_thai(db: Session, ma_ban: int, trang_thai: str) -> Ban:
         raise NghiepVuError("Bàn đang phục vụ, không thể nhận thêm lượt khác")
     ban.TrangThai = trang_thai
     return ban_repo.save(db, ban)
+
+# Chức năng xóa bàn
+# Thành viên: Phan Lê Mỹ Huyền
+def xoa_ban(db, ma_ban):
+
+    # Kiểm tra bàn có tồn tại hay không
+    ban = ban_repo.get(db, ma_ban)
+
+    if ban is None:
+        raise KhongTimThay(
+            "Không tìm thấy bàn"
+        )
+
+    # Chỉ cho phép xóa bàn trống
+    if ban.TrangThai != BanTT.TRONG:
+        raise NghiepVuError(
+            "Chỉ được xóa bàn trống",
+            409
+        )
+
+    # Kiểm tra dữ liệu liên quan và thực hiện xóa
+    if not ban_repo.xoa_neu_trong(db, ma_ban):
+        raise NghiepVuError(
+            "Bàn có dữ liệu liên quan hoặc đã thay đổi. "
+            "Hãy tải lại danh sách.",
+            409
+        )
+
+    return {
+        "message": "Đã xóa bàn"
+    }
