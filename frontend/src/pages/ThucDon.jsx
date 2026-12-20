@@ -78,9 +78,9 @@ function TabBep({ mon }) {
   const ten = Object.fromEntries(mon.data.map((m) => [m.MaMon, m.TenMon]));
   const lam = (fn) => chay(fn, setErr, phieu.reload);
   const cot = [
-    ["Chờ chế biến", "Bắt đầu", (c) => api.patch(`/bep/chi-tiet/${c.MaCT}/tiep-nhan`)],
-    ["Đang chế biến", "Hoàn thành", (c) => api.patch(`/bep/chi-tiet/${c.MaCT}/trang-thai`, { TrangThaiCheBien: "Hoàn thành" })],
-    ["Hoàn thành", "Đã giao", (c) => api.patch(`/bep/chi-tiet/${c.MaCT}/trang-thai`, { TrangThaiCheBien: "Đã giao" })],
+    ["Chờ chế biến", "Bắt đầu", (c) => api.patch(`/bep/chi-tiet/${c.MaCTDH}/tiep-nhan`)],
+    ["Đang chế biến", "Hoàn thành", (c) => api.patch(`/bep/chi-tiet/${c.MaCTDH}/trang-thai`, { TrangThaiCheBien: "Hoàn thành" })],
+    ["Hoàn thành", "Đã giao", (c) => api.patch(`/bep/chi-tiet/${c.MaCTDH}/trang-thai`, { TrangThaiCheBien: "Đã giao" })],
   ];
   const tamHet = mon.data.filter((m) => m.TrangThaiPhucVu === "Tạm hết");
   return (
@@ -92,7 +92,7 @@ function TabBep({ mon }) {
             <div key={tt}>
               <h3>{tt}</h3>
               {phieu.data.filter((c) => c.TrangThaiCheBien === tt).map((c) => (
-                <div className="card" key={c.MaCT}>
+                <div className="card" key={c.MaCTDH}>
                   <b>Phiếu món</b>
                   <p style={{ margin: "8px 0 2px" }}>{c.SoLuong} × {ten[c.MaMon] || "Món #" + c.MaMon}</p>
                   <small>{c.TenBan || "Đơn " + c.MaDH}{c.NgayGio ? " · " + gio(c.NgayGio) : ""}{c.YeuCauRieng ? " · " + c.YeuCauRieng : ""}</small>

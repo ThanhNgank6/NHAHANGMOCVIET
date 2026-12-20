@@ -65,7 +65,7 @@ export default function ThanhToan() {
             <table>
               <thead><tr><th>Món</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead>
               <tbody>{(d?.chi_tiet || []).map((c) => (
-                <tr key={c.MaCT}><td>{ten[c.MaMon] || "Món #" + c.MaMon}</td><td>{c.SoLuong}</td><td>{vnd(c.DonGia)}</td><td>{vnd(c.SoLuong * c.DonGia)}</td></tr>
+                <tr key={c.MaCTDH}><td>{ten[c.MaMon] || "Món #" + c.MaMon}</td><td>{c.SoLuong}</td><td>{vnd(c.DonGia)}</td><td>{vnd(c.SoLuong * c.DonGia)}</td></tr>
               ))}</tbody>
             </table>
           </div>

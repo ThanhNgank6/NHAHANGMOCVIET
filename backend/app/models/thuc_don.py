@@ -1,4 +1,6 @@
-from sqlalchemy import CheckConstraint, ForeignKey, Integer, String, UniqueConstraint
+from datetime import date
+
+from sqlalchemy import CheckConstraint, Date, ForeignKey, Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.constants import MonTT, in_list
@@ -9,6 +11,7 @@ class ThucDon(Base):
     __tablename__ = "ThucDon"
     MaTD: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     TenTD: Mapped[str] = mapped_column(String(100), nullable=False)
+    NgayApDung: Mapped[date] = mapped_column(Date, default=date.today)
 
 
 class MonAn(Base):
@@ -18,6 +21,7 @@ class MonAn(Base):
     TenMon: Mapped[str] = mapped_column(String(100), nullable=False)
     DonGia: Mapped[int] = mapped_column(Integer, nullable=False)  # đơn vị: đồng
     TrangThaiPhucVu: Mapped[str] = mapped_column(String(20), default=MonTT.DANG_BAN, nullable=False)
+    NhomMon: Mapped[str | None] = mapped_column(String(50))
 
     thuc_don = relationship("ThucDon")
 

@@ -3,6 +3,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 os.environ["DATABASE_URL"] = "sqlite:///./test_mocviet.db"
+if os.path.exists("test_mocviet.db"):  # mỗi lần chạy test dùng CSDL sạch
+    os.remove("test_mocviet.db")
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -40,3 +42,16 @@ def test_chi_quan_ly_them_ban():
 def test_chua_cai_dat_tra_501():
     r = client.get("/api/hoa-don", headers=login("thungan"))
     assert r.status_code == 501
+
+
+def test_dang_nhap_tra_ve_ten_nv():
+    r = client.post("/api/auth/login", json={"TenDangNhap": "quanly", "MatKhau": "123456"})
+    assert r.json()["user"]["TenNV"] == "Nguyễn Quản Lý"
+
+
+def test_mon_an_co_nhom_mon():
+    r = client.get("/api/mon-an", headers=login("phucvu"))
+    # mon-an chưa cài đặt có thể trả 501; khi đã cài thì phải có trường NhomMon
+    assert r.status_code in (200, 501)
+    if r.status_code == 200:
+        assert "NhomMon" in r.json()[0]

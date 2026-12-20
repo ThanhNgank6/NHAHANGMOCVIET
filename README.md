@@ -100,7 +100,7 @@ npm run dev                     # http://localhost:5173
 |------|----------|--------|----|
 | Auth | `POST /api/auth/login` · `GET /api/auth/me` | Tất cả | – |
 | Bàn ✅ | `GET/POST /api/ban` · `PUT /api/ban/{id}` · `PATCH /api/ban/{id}/trang-thai` | Phục vụ / Quản lý | F02 |
-| Đặt bàn | `GET/POST /api/dat-ban` · `PUT /{id}` · `PATCH /{id}/xac-nhan\|nhan-ban\|huy\|khong-den` | Phục vụ | UC01 |
+| Đặt bàn | `GET/POST /api/dat-ban` · `PUT /{id}` · `PATCH /{id}/xac-nhan\|nhan-ban\|huy\|khong-den` (huy nhận body tùy chọn `{"LyDo": ...}` → `LyDoHuy`) | Phục vụ | UC01 |
 | Thực đơn | `GET/POST /api/mon-an` · `PUT /{id}` · `PATCH /{id}/trang-thai` · `DELETE /{id}` | Quản lý (Bếp: Tạm hết) | UC08 |
 | Đơn hàng | `GET/POST /api/don-hang` · `GET /{id}` · `POST /{id}/chi-tiet` · `PUT/DELETE /chi-tiet/{id}` · `PATCH /{id}/huy` | Phục vụ | UC02 |
 | Bếp | `GET /api/bep/phieu-mon` · `PATCH /api/bep/chi-tiet/{id}/tiep-nhan\|trang-thai` | Bếp | UC04, UC05 |
@@ -122,6 +122,7 @@ Lỗi nghiệp vụ trả JSON `{"detail": "thông báo tiếng Việt"}` với 
 
 ## 7. Điểm cần cả nhóm thống nhất (lệch nhỏ so với báo cáo)
 
+- **CSDL đã khớp Hình 12** (tên bảng, tên cột, khóa ngoại): `NhanVien.TenNV/MatKhau` (lưu mật khẩu đã băm), `DatBan.MaDB/LyDoHuy`, `DonHang.MaDB/ThongTinNhanMon/GhiChu`, `ChiTietDonHang.MaCTDH`, `MonAn.NhomMon`, `ThucDon.NgayApDung`, `HoaDon.GhiChuDieuChinh`. Đơn mang đi lưu người nhận dạng một chuỗi `"Tên – SĐT"` trong `ThongTinNhanMon`.
 - **UC03 "chuyển phiếu đến bếp"**: không có bảng riêng; lưu đơn xong thì món "Chờ chế biến" tự hiện bên Bếp. **UC04 "tiếp nhận"** = chuyển sang "Đang chế biến". Ghi chú này vào Chương 4.
 - **Vai trò** lưu 1 giá trị/nhân viên; **Quản lý** có quyền của mọi vai trò (RB17 cho phép kiêm nhiệm).
 - **Tiền** lưu số nguyên (đồng). **VAT mặc định 0** (RB14 "nếu có áp dụng"); đổi qua `VAT_RATE`.
@@ -131,6 +132,6 @@ Lỗi nghiệp vụ trả JSON `{"detail": "thông báo tiếng Việt"}` với 
 ## 8. Quy ước làm việc nhóm
 
 - Mỗi người làm trong **file của mình** (xem bảng phân công trong báo cáo) để tránh xung đột khi gộp code.
-- Nhánh git: `main` (ổn định) · `tv-a` · `tv-b` · `tv-c`; cuối mỗi ngày gộp vào `main`.
-- Sửa `models/` hoặc `constants.py` → báo cả nhóm trước (ảnh hưởng mọi người).
+- Nhánh git: `main` (ổn định) · `tv-huyen` · `tv-ngan` · `tv-thu`; cuối mỗi ngày gộp vào `main`.
+- Sửa `models/` hoặc `constants.py` → báo cả nhóm trước (ảnh hưởng mọi người); models phải luôn khớp Hình 12.
 - Mọi quy tắc RBxx viết ở **service**, không viết trong router/trang React.

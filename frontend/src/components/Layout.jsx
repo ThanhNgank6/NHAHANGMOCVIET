@@ -50,7 +50,7 @@ export default function Layout() {
         <header className="top">
           <h1>{title}</h1>
           <input placeholder="Tìm bàn, đơn hàng, khách hàng..." value={q} onChange={(e) => setQ(e.target.value)} />
-          <div className="me">{user.HoTen} · {user.VaiTro}</div>
+          <div className="me">{user.TenNV} · {user.VaiTro}</div>
         </header>
         {mock && <div className="banner">Đang hiển thị dữ liệu mẫu vì backend chưa cài đặt hoặc chưa chạy. Khi API hoạt động, dữ liệu thật sẽ tự thay thế.</div>}
         <main className="content"><Outlet context={{ q: q.trim().toLowerCase() }} /></main>

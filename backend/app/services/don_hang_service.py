@@ -6,7 +6,7 @@
     - RB9: chỉ gọi món MonTT.DANG_BAN
     - RB10: ChiTietDonHang.DonGia = MonAn.DonGia hiện hành, sau đó không đổi
     - RB11: chỉ sửa/xóa chi tiết khi 'Chờ chế biến' và đơn chưa thanh toán
-    - Đơn tại bàn cần MaBan (đặt Ban = Đang phục vụ); đơn mang đi cần TenNguoiNhan + SDTNguoiNhan
+    - Đơn tại bàn cần MaBan (đặt Ban = Đang phục vụ); đơn mang đi cần ThongTinNhanMon (tên, SĐT người nhận)
     - UC03 'chuyển phiếu đến bếp': lưu đơn xong là món 'Chờ chế biến' tự xuất hiện bên Bếp (xem bep_service)
 """
 from sqlalchemy.orm import Session  # noqa: F401
@@ -27,10 +27,10 @@ def tao(db, data, user):
 def them_mon(db, ma_dh, item):
     raise NotImplementedError("TODO: don_hang_service.them_mon")
 
-def sua_chi_tiet(db, ma_ct, data):
+def sua_chi_tiet(db, ma_ctdh, data):
     raise NotImplementedError("TODO: don_hang_service.sua_chi_tiet")
 
-def xoa_chi_tiet(db, ma_ct):
+def xoa_chi_tiet(db, ma_ctdh):
     raise NotImplementedError("TODO: don_hang_service.xoa_chi_tiet")
 
 def huy(db, ma_dh):

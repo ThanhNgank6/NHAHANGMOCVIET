@@ -12,3 +12,4 @@ class HoaDonOut(BaseModel):
     ThueVAT: int
     TongTien: int
     TrangThai: str
+    GhiChuDieuChinh: str | None = None

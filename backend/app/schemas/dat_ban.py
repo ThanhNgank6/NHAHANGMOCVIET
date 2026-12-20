@@ -12,9 +12,13 @@ class DatBanIn(BaseModel):
     YeuCau: str | None = None
 
 
+class HuyDatBanIn(BaseModel):
+    LyDo: str | None = None  # ghi vào DatBan.LyDoHuy
+
+
 class DatBanOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
-    MaDat: int
+    MaDB: int
     MaKH: int
     HoTen: str | None = None  # từ KhachHang (thuộc tính của model)
     SDT: str | None = None
@@ -24,3 +28,5 @@ class DatBanOut(BaseModel):
     SoKhach: int
     YeuCau: str | None
     TrangThai: str
+    LyDoHuy: str | None = None
+

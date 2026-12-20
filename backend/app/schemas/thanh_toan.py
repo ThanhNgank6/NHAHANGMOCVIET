@@ -8,7 +8,6 @@ class ThanhToanIn(BaseModel):
     PhuongThuc: str  # "Tiền mặt" | "Chuyển khoản"
     SoTien: int = Field(gt=0)  # RB2
     TienKhachDua: int | None = None  # tiền mặt: >= SoTien
-    MaGiaoDich: str | None = None  # chuyển khoản
 
 
 class ThanhToanOut(BaseModel):

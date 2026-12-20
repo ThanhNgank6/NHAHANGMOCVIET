@@ -15,8 +15,8 @@ from app.repositories import bep_repo  # noqa: F401
 def danh_sach_phieu(db):
     raise NotImplementedError("TODO: bep_service.danh_sach_phieu")
 
-def tiep_nhan(db, ma_ct):
+def tiep_nhan(db, ma_ctdh):
     raise NotImplementedError("TODO: bep_service.tiep_nhan")
 
-def cap_nhat_trang_thai(db, ma_ct, trang_thai):
+def cap_nhat_trang_thai(db, ma_ctdh, trang_thai):
     raise NotImplementedError("TODO: bep_service.cap_nhat_trang_thai")

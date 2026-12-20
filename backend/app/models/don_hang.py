@@ -12,14 +12,13 @@ class DonHang(Base):
     __tablename__ = "DonHang"
     MaDH: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     MaBan: Mapped[int | None] = mapped_column(ForeignKey("Ban.MaBan"))  # null nếu mang đi
-    MaDat: Mapped[int | None] = mapped_column(ForeignKey("DatBan.MaDat"))
-    MaKH: Mapped[int | None] = mapped_column(ForeignKey("KhachHang.MaKH"))
+    MaDB: Mapped[int | None] = mapped_column(ForeignKey("DatBan.MaDB"))  # đơn tại bàn có thể xuất phát từ lượt đặt bàn
     MaNV: Mapped[int] = mapped_column(ForeignKey("NhanVien.MaNV"), nullable=False)  # RB17
     HinhThuc: Mapped[str] = mapped_column(String(20), nullable=False)
     TrangThai: Mapped[str] = mapped_column(String(20), default=DonHangTT.DANG_PHUC_VU, nullable=False)
     NgayGio: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)  # RB16
-    TenNguoiNhan: Mapped[str | None] = mapped_column(String(100))  # đơn mang đi (BM02)
-    SDTNguoiNhan: Mapped[str | None] = mapped_column(String(10))
+    ThongTinNhanMon: Mapped[str | None] = mapped_column(String(255))  # đơn mang đi: tên, SĐT người nhận (BM02)
+    GhiChu: Mapped[str | None] = mapped_column(String(255))
 
     ban = relationship("Ban")
     chi_tiet = relationship("ChiTietDonHang", back_populates="don_hang", cascade="all, delete-orphan")
@@ -32,7 +31,7 @@ class DonHang(Base):
 
 class ChiTietDonHang(Base):
     __tablename__ = "ChiTietDonHang"
-    MaCT: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    MaCTDH: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     MaDH: Mapped[int] = mapped_column(ForeignKey("DonHang.MaDH"), nullable=False)
     MaMon: Mapped[int] = mapped_column(ForeignKey("MonAn.MaMon"), nullable=False)
     SoLuong: Mapped[int] = mapped_column(Integer, nullable=False)

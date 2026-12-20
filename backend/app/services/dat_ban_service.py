@@ -20,17 +20,17 @@ def danh_sach(db, ngay=None, trang_thai=None):
 def tao(db, data, user):
     raise NotImplementedError("TODO: dat_ban_service.tao")
 
-def sua(db, ma_dat, data):
+def sua(db, ma_db, data):
     raise NotImplementedError("TODO: dat_ban_service.sua")
 
-def xac_nhan(db, ma_dat):
+def xac_nhan(db, ma_db):
     raise NotImplementedError("TODO: dat_ban_service.xac_nhan")
 
-def nhan_ban(db, ma_dat):
+def nhan_ban(db, ma_db):
     raise NotImplementedError("TODO: dat_ban_service.nhan_ban")
 
-def huy(db, ma_dat):
+def huy(db, ma_db, ly_do=None):  # ly_do ghi vào DatBan.LyDoHuy
     raise NotImplementedError("TODO: dat_ban_service.huy")
 
-def khong_den(db, ma_dat):
+def khong_den(db, ma_db):
     raise NotImplementedError("TODO: dat_ban_service.khong_den")

@@ -12,14 +12,15 @@ class ChiTietIn(BaseModel):
 class DonHangIn(BaseModel):
     HinhThuc: str  # "Tại bàn" | "Mang đi"
     MaBan: int | None = None  # bắt buộc nếu tại bàn
-    TenNguoiNhan: str | None = None  # bắt buộc nếu mang đi
-    SDTNguoiNhan: str | None = None
+    ThongTinNhanMon: str | None = None  # bắt buộc nếu mang đi: "Tên – SĐT"
+    GhiChu: str | None = None
+    MaDB: int | None = None  # đơn tại bàn của khách đã đặt trước
     ChiTiet: list[ChiTietIn] = Field(min_length=1)  # RB8: ít nhất 1 món
 
 
 class ChiTietOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
-    MaCT: int
+    MaCTDH: int
     MaDH: int | None = None  # giao diện Bếp cần biết phiếu thuộc đơn nào
     TenBan: str | None = None  # "Bàn 01" hoặc "Mang đi" (thuộc tính của model)
     NgayGio: datetime | None = None  # giờ tạo đơn
@@ -37,8 +38,9 @@ class DonHangOut(BaseModel):
     HinhThuc: str
     TrangThai: str
     NgayGio: datetime
-    TenNguoiNhan: str | None = None
-    SDTNguoiNhan: str | None = None
+    MaDB: int | None = None
+    ThongTinNhanMon: str | None = None
+    GhiChu: str | None = None
     chi_tiet: list[ChiTietOut] = []
 
 

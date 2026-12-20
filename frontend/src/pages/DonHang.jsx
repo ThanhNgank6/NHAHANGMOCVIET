@@ -19,7 +19,7 @@ function TaoDon({ bans, mons, preBan, onClose, onDone }) {
     if (!ChiTiet.length) return setErr("Đơn hàng phải có ít nhất một món (RB8)");
     if (ht === "Tại bàn" && !maBan) return setErr("Hãy chọn bàn");
     if (ht === "Mang đi" && (!ten || !sdt)) return setErr("Đơn mang đi cần tên và số điện thoại người nhận");
-    const body = { HinhThuc: ht, MaBan: ht === "Tại bàn" ? Number(maBan) : null, TenNguoiNhan: ht === "Mang đi" ? ten : null, SDTNguoiNhan: ht === "Mang đi" ? sdt : null, ChiTiet };
+    const body = { HinhThuc: ht, MaBan: ht === "Tại bàn" ? Number(maBan) : null, ThongTinNhanMon: ht === "Mang đi" ? `${ten} – ${sdt}` : null, ChiTiet };
     chay(() => api.post("/don-hang", body), setErr, onDone);
   };
   return (
@@ -70,7 +70,7 @@ export default function DonHang() {
   const laTN = ["Thu ngân", "Quản lý"].includes(user.VaiTro);
   const tenBan = Object.fromEntries(bans.data.map((b) => [b.MaBan, b.TenBan]));
   const tenMon = Object.fromEntries(mon.data.map((m) => [m.MaMon, m.TenMon]));
-  const khach = (d) => (d.MaBan ? tenBan[d.MaBan] || "Bàn " + d.MaBan : d.TenNguoiNhan ? `Mang đi · ${d.TenNguoiNhan}` : "Mang đi");
+  const khach = (d) => (d.MaBan ? tenBan[d.MaBan] || "Bàn " + d.MaBan : d.ThongTinNhanMon ? `Mang đi · ${d.ThongTinNhanMon}` : "Mang đi");
 
   const hn = dh.data.filter((d) => homNay(d.NgayGio));
   const cts = hn.flatMap((d) => d.chi_tiet);
@@ -114,12 +114,12 @@ export default function DonHang() {
             <>
               <p><b>{maDH(cur.MaDH)} · {cur.HinhThuc} · {khach(cur)}</b></p>
               {cur.chi_tiet.map((c) => (
-                <div key={c.MaCT} className="kv">
+                <div key={c.MaCTDH} className="kv">
                   <span>{sua ? (
                     <input type="number" min="1" defaultValue={c.SoLuong} style={{ width: 54, padding: 2 }}
-                      onBlur={(e) => Number(e.target.value) !== c.SoLuong && lam(() => api.put(`/don-hang/chi-tiet/${c.MaCT}`, { SoLuong: Number(e.target.value), YeuCauRieng: c.YeuCauRieng }))} />
+                      onBlur={(e) => Number(e.target.value) !== c.SoLuong && lam(() => api.put(`/don-hang/chi-tiet/${c.MaCTDH}`, { SoLuong: Number(e.target.value), YeuCauRieng: c.YeuCauRieng }))} />
                   ) : c.SoLuong} × {tenMon[c.MaMon] || "Món #" + c.MaMon}{c.YeuCauRieng ? ` (${c.YeuCauRieng})` : ""}</span>
-                  <span>{sua ? <button className="danger sm" onClick={() => lam(() => api.delete(`/don-hang/chi-tiet/${c.MaCT}`))}>Xóa</button> : vnd(c.SoLuong * c.DonGia)}</span>
+                  <span>{sua ? <button className="danger sm" onClick={() => lam(() => api.delete(`/don-hang/chi-tiet/${c.MaCTDH}`))}>Xóa</button> : vnd(c.SoLuong * c.DonGia)}</span>
                 </div>
               ))}
               {sua && (

@@ -33,14 +33,14 @@ def them_mon(ma_dh: int, item: ChiTietIn, db: Session = Depends(get_db), _=PV):
     return svc.them_mon(db, ma_dh, item)
 
 
-@router.put("/chi-tiet/{ma_ct}", response_model=ChiTietOut)
-def sua_chi_tiet(ma_ct: int, data: SuaChiTietIn, db: Session = Depends(get_db), _=PV):
-    return svc.sua_chi_tiet(db, ma_ct, data)
+@router.put("/chi-tiet/{ma_ctdh}", response_model=ChiTietOut)
+def sua_chi_tiet(ma_ctdh: int, data: SuaChiTietIn, db: Session = Depends(get_db), _=PV):
+    return svc.sua_chi_tiet(db, ma_ctdh, data)
 
 
-@router.delete("/chi-tiet/{ma_ct}", status_code=204)
-def xoa_chi_tiet(ma_ct: int, db: Session = Depends(get_db), _=PV):
-    svc.xoa_chi_tiet(db, ma_ct)
+@router.delete("/chi-tiet/{ma_ctdh}", status_code=204)
+def xoa_chi_tiet(ma_ctdh: int, db: Session = Depends(get_db), _=PV):
+    svc.xoa_chi_tiet(db, ma_ctdh)
 
 
 @router.patch("/{ma_dh}/huy", response_model=DonHangOut)

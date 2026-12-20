@@ -13,7 +13,7 @@ function DatForm({ dat, bans, onClose, onDone }) {
   const luu = () => {
     if (!f.MaBan) return setErr("Hãy chọn bàn");
     const body = { ...f, MaBan: Number(f.MaBan), SoKhach: Number(f.SoKhach), NgayGioDen: f.NgayGioDen, YeuCau: f.YeuCau || null };
-    chay(() => (dat ? api.put(`/dat-ban/${dat.MaDat}`, body) : api.post("/dat-ban", body)), setErr, onDone);
+    chay(() => (dat ? api.put(`/dat-ban/${dat.MaDB}`, body) : api.post("/dat-ban", body)), setErr, onDone);
   };
   return (
     <Modal title={dat ? "Chỉnh sửa đặt bàn" : "Tạo đặt bàn"} onClose={onClose}>
@@ -44,8 +44,8 @@ export default function DatBan() {
   const ban = (d) => d.TenBan || tenBan[d.MaBan] || "Bàn " + d.MaBan;
   const dem = (tt) => dat.data.filter((d) => d.TrangThai === tt).length;
   const ds = dat.data.filter((d) => (loc === "Tất cả" || d.TrangThai === loc) && ((d.HoTen || "") + (d.SDT || "") + ban(d)).toLowerCase().includes(q));
-  const cur = dat.data.find((d) => d.MaDat === selId);
-  const doi = (hanhDong) => chay(() => api.patch(`/dat-ban/${cur.MaDat}/${hanhDong}`), setErr, dat.reload);
+  const cur = dat.data.find((d) => d.MaDB === selId);
+  const doi = (hanhDong, body) => chay(() => api.patch(`/dat-ban/${cur.MaDB}/${hanhDong}`, body), setErr, dat.reload);
 
   return (
     <div>
@@ -64,7 +64,7 @@ export default function DatBan() {
             <thead><tr><th>Khách hàng</th><th>Giờ đến</th><th>Số khách</th><th>Bàn</th><th>Trạng thái</th></tr></thead>
             <tbody>
               {ds.map((d) => (
-                <tr key={d.MaDat} className={`row ${d.MaDat === selId ? "sel" : ""}`} onClick={() => setSelId(d.MaDat)}>
+                <tr key={d.MaDB} className={`row ${d.MaDB === selId ? "sel" : ""}`} onClick={() => setSelId(d.MaDB)}>
                   <td>{d.HoTen || "Khách #" + d.MaKH}</td><td>{gio(d.NgayGioDen)}</td><td>{d.SoKhach}</td><td>{ban(d)}</td><td><Status s={d.TrangThai} /></td>
                 </tr>
               ))}
@@ -82,6 +82,7 @@ export default function DatBan() {
               <p>Giờ đến: {gio(cur.NgayGioDen)}, {ngay(cur.NgayGioDen)}</p>
               <p>Số khách: {cur.SoKhach}</p><p>Bàn: {ban(cur)}</p>
               {cur.YeuCau && <p>Yêu cầu: {cur.YeuCau}</p>}
+              {cur.LyDoHuy && <p>Lý do hủy: {cur.LyDoHuy}</p>}
               <p>Trạng thái: <Status s={cur.TrangThai} /></p>
               {cur.TrangThai === "Chờ xác nhận" && <button className="wide" onClick={() => doi("xac-nhan")}>Xác nhận</button>}
               {cur.TrangThai === "Đã xác nhận" && <button className="wide" onClick={() => doi("nhan-ban")}>Nhận bàn</button>}
@@ -89,7 +90,7 @@ export default function DatBan() {
               {["Chờ xác nhận", "Đã xác nhận"].includes(cur.TrangThai) && (
                 <>
                   <button className="out wide" onClick={() => setForm(cur)}>Chỉnh sửa</button>
-                  <button className="danger wide" onClick={() => doi("huy")}>Hủy đặt bàn</button>
+                  <button className="danger wide" onClick={() => doi("huy", { LyDo: window.prompt("Lý do hủy (có thể bỏ trống):") || null })}>Hủy đặt bàn</button>
                 </>
               )}
             </>

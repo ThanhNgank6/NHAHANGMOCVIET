@@ -8,11 +8,10 @@ from app.database import Base
 class NhanVien(Base):
     __tablename__ = "NhanVien"
     MaNV: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    HoTen: Mapped[str] = mapped_column(String(100), nullable=False)
+    TenNV: Mapped[str] = mapped_column(String(100), nullable=False)
     SDT: Mapped[str] = mapped_column(String(10), unique=True, nullable=False)  # RB3
-    Email: Mapped[str | None] = mapped_column(String(100))
     TenDangNhap: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)  # RB3
-    MatKhauHash: Mapped[str] = mapped_column(String(255), nullable=False)
+    MatKhau: Mapped[str] = mapped_column(String(255), nullable=False)  # lưu mật khẩu đã băm (bcrypt)
     VaiTro: Mapped[str] = mapped_column(String(20), nullable=False)
     TrangThaiLamViec: Mapped[int] = mapped_column(Integer, default=1)  # 1 đang làm, 0 nghỉ
 

@@ -9,15 +9,14 @@ from app.database import Base
 
 class DatBan(Base):
     __tablename__ = "DatBan"
-    MaDat: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    MaDB: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     MaKH: Mapped[int] = mapped_column(ForeignKey("KhachHang.MaKH"), nullable=False)
     MaBan: Mapped[int] = mapped_column(ForeignKey("Ban.MaBan"), nullable=False)
-    MaNV: Mapped[int | None] = mapped_column(ForeignKey("NhanVien.MaNV"))
     NgayGioDen: Mapped[datetime] = mapped_column(DateTime, nullable=False)
     SoKhach: Mapped[int] = mapped_column(Integer, nullable=False)
     YeuCau: Mapped[str | None] = mapped_column(String(255))
     TrangThai: Mapped[str] = mapped_column(String(20), default=DatBanTT.CHO_XAC_NHAN, nullable=False)
-    NgayTao: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
+    LyDoHuy: Mapped[str | None] = mapped_column(String(255))
 
     khach_hang = relationship("KhachHang")
     ban = relationship("Ban")

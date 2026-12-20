@@ -18,6 +18,7 @@ class HoaDon(Base):
     ThueVAT: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     TongTien: Mapped[int] = mapped_column(Integer, nullable=False, default=0)  # RB14
     TrangThai: Mapped[str] = mapped_column(String(20), default=HoaDonTT.CHUA_TT, nullable=False)
+    GhiChuDieuChinh: Mapped[str | None] = mapped_column(String(255))  # RB14: nội dung điều chỉnh sau thanh toán
 
     don_hang = relationship("DonHang")
     thanh_toan = relationship("ThanhToan", back_populates="hoa_don")
@@ -32,12 +33,10 @@ class ThanhToan(Base):
     __tablename__ = "ThanhToan"
     MaTT: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     MaHD: Mapped[int] = mapped_column(ForeignKey("HoaDon.MaHD"), nullable=False)
-    MaNV: Mapped[int | None] = mapped_column(ForeignKey("NhanVien.MaNV"))
     PhuongThuc: Mapped[str] = mapped_column(String(20), nullable=False)
     SoTien: Mapped[int] = mapped_column(Integer, nullable=False)
     TienKhachDua: Mapped[int | None] = mapped_column(Integer)  # chỉ tiền mặt
     TienThua: Mapped[int | None] = mapped_column(Integer)
-    MaGiaoDich: Mapped[str | None] = mapped_column(String(50))  # chuyển khoản
     TrangThai: Mapped[str] = mapped_column(String(20), default=ThanhToanTT.CHO_XAC_NHAN, nullable=False)
     NgayTT: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)  # RB16
 

@@ -9,7 +9,7 @@ class LoginIn(BaseModel):
 class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     MaNV: int
-    HoTen: str
+    TenNV: str
     VaiTro: str
 
 

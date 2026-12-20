@@ -15,8 +15,8 @@ if db.query(NhanVien).count() == 0:
         ("bep", "Lê Bếp", "0900000003", VaiTro.BEP),
         ("thungan", "Phạm Thu Ngân", "0900000004", VaiTro.THU_NGAN),
     ]:
-        db.add(NhanVien(TenDangNhap=ten, HoTen=hoten, SDT=sdt, VaiTro=vt,
-                        MatKhauHash=hash_password("123456")))
+        db.add(NhanVien(TenDangNhap=ten, TenNV=hoten, SDT=sdt, VaiTro=vt,
+                        MatKhau=hash_password("123456")))
 
 if db.query(Ban).count() == 0:
     for i in range(1, 9):
@@ -26,11 +26,12 @@ if db.query(ThucDon).count() == 0:
     td = ThucDon(TenTD="Thực đơn chính")
     db.add(td)
     db.flush()
-    for ten, gia in [("Gỏi cuốn tôm thịt", 45000), ("Chả giò", 40000), ("Canh chua cá lóc", 95000),
-                     ("Cá kho tộ", 120000), ("Gà nướng mật ong", 180000), ("Bò lúc lắc", 160000),
-                     ("Rau muống xào tỏi", 50000), ("Cơm trắng", 10000),
-                     ("Trà đá", 5000), ("Nước ép cam", 35000)]:
-        db.add(MonAn(MaTD=td.MaTD, TenMon=ten, DonGia=gia))
+    for ten, gia, nhom in [("Gỏi cuốn tôm thịt", 45000, "Khai vị"), ("Chả giò", 40000, "Khai vị"),
+                           ("Canh chua cá lóc", 95000, "Món canh"), ("Cá kho tộ", 120000, "Món chính"),
+                           ("Gà nướng mật ong", 180000, "Món chính"), ("Bò lúc lắc", 160000, "Món chính"),
+                           ("Rau muống xào tỏi", 50000, "Món thêm"), ("Cơm trắng", 10000, "Món thêm"),
+                           ("Trà đá", 5000, "Đồ uống"), ("Nước ép cam", 35000, "Đồ uống")]:
+        db.add(MonAn(MaTD=td.MaTD, TenMon=ten, DonGia=gia, NhomMon=nhom))
 
 if db.query(KhachHang).count() == 0:
     db.add(KhachHang(HoTen="Khách mẫu", SDT="0911111111"))

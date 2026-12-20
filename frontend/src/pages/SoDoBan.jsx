@@ -57,7 +57,7 @@ export default function SoDoBan() {
           {sel && don && (
             <>
               <p>Đơn {maDH(don.MaDH)} · {gio(don.NgayGio)}</p>
-              {don.chi_tiet.map((c) => <p key={c.MaCT}>{c.SoLuong} × {tenMon[c.MaMon] || "Món #" + c.MaMon}</p>)}
+              {don.chi_tiet.map((c) => <p key={c.MaCTDH}>{c.SoLuong} × {tenMon[c.MaMon] || "Món #" + c.MaMon}</p>)}
               <p><b>Tạm tính: {vnd(tongDon(don))}</b></p>
             </>
           )}
