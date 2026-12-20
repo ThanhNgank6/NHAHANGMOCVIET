@@ -1,32 +1,69 @@
-"""[Thành viên B] UC08 QuanLyThucDon – ràng buộc liên quan: RB1, RB2, RB3, RB18
-    TẦNG NGHIỆP VỤ. Xem services/ban_service.py làm mẫu.
+from sqlalchemy.orm import Session
 
-    Gợi ý quy tắc cần cài:
-    - RB3: TenMon không trùng trong cùng MaTD
-    - RB18: món đã có trong ChiTietDonHang thì KHÔNG xóa, chỉ chuyển sang Ngừng bán
-    - RB18: Tạm hết chỉ do Quản lý hoặc Bếp thực hiện
-    - RB9/RB10: đổi giá/trạng thái chỉ ảnh hưởng lần gọi sau
-"""
-from sqlalchemy.orm import Session  # noqa: F401
-
-from app.errors import KhongTimThay, NghiepVuError, TrungLap  # noqa: F401
-from app.repositories import mon_an_repo  # noqa: F401
+from app.constants import MonTT
+from app.errors import KhongTimThay, NghiepVuError, TrungLap
+from app.models import MonAn
+from app.repositories import mon_an_repo
+from app.schemas.mon_an import MonAnIn
 
 
-def danh_sach(db):
-    raise NotImplementedError("TODO: mon_an_service.danh_sach")
+def danh_sach(db: Session) -> list[MonAn]:
+    return mon_an_repo.list_all(db)
 
-def danh_sach_thuc_don(db):
-    raise NotImplementedError("TODO: mon_an_service.danh_sach_thuc_don")
 
-def them(db, data):
-    raise NotImplementedError("TODO: mon_an_service.them")
+def danh_sach_thuc_don(db: Session):
+    return mon_an_repo.list_thuc_don(db)
 
-def sua(db, ma_mon, data):
-    raise NotImplementedError("TODO: mon_an_service.sua")
 
-def doi_trang_thai(db, ma_mon, trang_thai, user):
-    raise NotImplementedError("TODO: mon_an_service.doi_trang_thai")
+def _kiem_tra_thuc_don(db: Session, ma_td: int) -> None:
+    if not mon_an_repo.get_thuc_don(db, ma_td):
+        raise KhongTimThay("Không tìm thấy thực đơn")
 
-def xoa(db, ma_mon):
-    raise NotImplementedError("TODO: mon_an_service.xoa")
+
+def them(db: Session, data: MonAnIn) -> MonAn:
+    _kiem_tra_thuc_don(db, data.MaTD)
+    ten = data.TenMon.strip()
+    if not ten:
+        raise NghiepVuError("Tên món không được để trống")
+    if data.DonGia <= 0:  # RB2 (schema đã chặn, kiểm tra lại ở tầng nghiệp vụ)
+        raise NghiepVuError("Đơn giá phải lớn hơn 0 (RB2)")
+    # RB3: TenMon không trùng trong cùng thực đơn
+    if mon_an_repo.find_by_ten(db, data.MaTD, ten):
+        raise TrungLap("Món đã tồn tại trong thực đơn (trùng tên món – RB3)")
+    mon = MonAn(MaTD=data.MaTD, TenMon=ten, DonGia=data.DonGia, NhomMon=data.NhomMon,
+                TrangThaiPhucVu=MonTT.DANG_BAN)
+    return mon_an_repo.add(db, mon)
+
+
+def sua(db: Session, ma_mon: int, data: MonAnIn) -> MonAn:
+    mon = mon_an_repo.get(db, ma_mon)
+    if not mon:
+        raise KhongTimThay("Không tìm thấy món")
+    _kiem_tra_thuc_don(db, data.MaTD)
+    ten = data.TenMon.strip()
+    if not ten:
+        raise NghiepVuError("Tên món không được để trống")
+    if data.DonGia <= 0:  # RB2
+        raise NghiepVuError("Đơn giá phải lớn hơn 0 (RB2)")
+    trung = mon_an_repo.find_by_ten(db, data.MaTD, ten)  # RB3 (loại trừ chính món đang sửa)
+    if trung and trung.MaMon != ma_mon:
+        raise TrungLap("Món đã tồn tại trong thực đơn (trùng tên món – RB3)")
+    # RB10: đổi giá chỉ áp dụng cho lần gọi sau, vì ChiTietDonHang.DonGia đã được chốt lúc gọi
+    mon.MaTD, mon.TenMon, mon.DonGia, mon.NhomMon = data.MaTD, ten, data.DonGia, data.NhomMon
+    return mon_an_repo.save(db, mon)
+
+
+def doi_trang_thai(db: Session, ma_mon: int, trang_thai: str, user) -> MonAn:
+    mon = mon_an_repo.get(db, ma_mon)
+    if not mon:
+        raise KhongTimThay("Không tìm thấy món")
+    if trang_thai not in MonTT.ALL:  # RB1
+        raise NghiepVuError(f"Trạng thái món phải thuộc {MonTT.ALL}")
+    # TODO (ngày 3, RB18): Bếp chỉ được chuyển sang Tạm hết; Quản lý được đổi mọi trạng thái.
+    mon.TrangThaiPhucVu = trang_thai
+    return mon_an_repo.save(db, mon)
+
+
+def xoa(db: Session, ma_mon: int):
+    # TODO (ngày 3, RB18): nếu mon_an_repo.da_dung_trong_don thì không xóa, chỉ chuyển Ngừng bán.
+    raise NotImplementedError("TODO: mon_an_service.xoa (RB18 – ngày 3)")
