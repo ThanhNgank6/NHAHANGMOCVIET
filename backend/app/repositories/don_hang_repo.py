@@ -1,27 +1,3 @@
-
-from sqlalchemy.orm import Session  # noqa: F401
-
-
-def list_filter(db, trang_thai):
-    raise NotImplementedError("TODO: don_hang_repo.list_filter")
-
-def get(db, ma_dh):
-    raise NotImplementedError("TODO: don_hang_repo.get")
-
-def get_chi_tiet(db, ma_ct):
-    raise NotImplementedError("TODO: don_hang_repo.get_chi_tiet")
-
-def add(db, don):
-    raise NotImplementedError("TODO: don_hang_repo.add")
-
-def save(db):
-    raise NotImplementedError("TODO: don_hang_repo.save")
-
-def delete_chi_tiet(db, ct):
-    raise NotImplementedError("TODO: don_hang_repo.delete_chi_tiet")
-"""[Thành viên B] UC02 GhiNhanGoiMon (+ UC03 chuyển phiếu đến bếp) – ràng buộc liên quan: RB2, RB8, RB9, RB10, RB11, RB12, RB16, RB17
-    TẦNG TRUY CẬP DỮ LIỆU: chỉ truy vấn/ghi DB. Xem repositories/ban_repo.py làm mẫu.
-"""
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
@@ -53,6 +29,20 @@ def add(db: Session, don: DonHang) -> DonHang:
         raise
     db.refresh(don)
     return don
+
+
+def add_chi_tiet(db: Session, ct: ChiTietDonHang) -> ChiTietDonHang:
+    db.add(ct)
+    db.commit()
+    db.refresh(ct)
+    return ct
+
+
+def con_don_dang_phuc_vu(db: Session, ma_ban: int, tru_ma_dh: int) -> bool:
+    """Bàn còn đơn Đang phục vụ nào khác (ngoài đơn tru_ma_dh) không – dùng khi hủy đơn."""
+    q = select(DonHang.MaDH).where(DonHang.MaBan == ma_ban, DonHang.MaDH != tru_ma_dh,
+                                   DonHang.TrangThai == "Đang phục vụ").limit(1)
+    return db.scalar(q) is not None
 
 
 def save(db: Session) -> None:

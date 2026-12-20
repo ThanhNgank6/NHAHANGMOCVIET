@@ -1,22 +1,39 @@
-"""[Thành viên B] UC04 TiepNhanPhieuMon + UC05 CapNhatTrangThaiCheBien – ràng buộc liên quan: RB6, RB12
-    TẦNG NGHIỆP VỤ. Xem services/ban_service.py làm mẫu.
+from sqlalchemy.orm import Session
 
-    Gợi ý quy tắc cần cài:
-    - Danh sách phiếu = chi tiết 'Chờ chế biến'/'Đang chế biến'; đơn MANG ĐI chỉ hiện khi hóa đơn đã thanh toán (RB12)
-    - Tiếp nhận = chuyển 'Chờ chế biến' -> 'Đang chế biến'
-    - RB6: chỉ đi tiến Chờ -> Đang -> Hoàn thành -> Đã giao (dùng CheBienTT.ALL để so thứ tự)
-"""
-from sqlalchemy.orm import Session  # noqa: F401
-
+from app.constants import CheBienTT, DonHangTT
 from app.errors import KhongTimThay, NghiepVuError, TrungLap  # noqa: F401
-from app.repositories import bep_repo  # noqa: F401
+from app.models import ChiTietDonHang
+from app.repositories import bep_repo
 
 
-def danh_sach_phieu(db):
-    raise NotImplementedError("TODO: bep_service.danh_sach_phieu")
+def danh_sach_phieu(db: Session) -> list[ChiTietDonHang]:
+    # TODO (ngày 3, RB12): ẩn món của đơn MANG ĐI cho tới khi hóa đơn đã thanh toán.
+    return bep_repo.list_phieu(db)
 
-def tiep_nhan(db, ma_ctdh):
-    raise NotImplementedError("TODO: bep_service.tiep_nhan")
 
-def cap_nhat_trang_thai(db, ma_ctdh, trang_thai):
-    raise NotImplementedError("TODO: bep_service.cap_nhat_trang_thai")
+def _lay(db: Session, ma_ctdh: int) -> ChiTietDonHang:
+    ct = bep_repo.get_chi_tiet(db, ma_ctdh)
+    if not ct:
+        raise KhongTimThay("Không tìm thấy phiếu món")
+    if ct.don_hang.TrangThai == DonHangTT.DA_HUY:
+        raise NghiepVuError("Đơn đã hủy, không thể cập nhật món")
+    return ct
+
+
+def tiep_nhan(db: Session, ma_ctdh: int) -> ChiTietDonHang:
+    """UC04: tiếp nhận phiếu = chuyển 'Chờ chế biến' -> 'Đang chế biến'."""
+    return cap_nhat_trang_thai(db, ma_ctdh, CheBienTT.DANG)
+
+
+def cap_nhat_trang_thai(db: Session, ma_ctdh: int, trang_thai: str) -> ChiTietDonHang:
+    """UC05 – RB6: chỉ đi tiến từng bước Chờ -> Đang -> Hoàn thành -> Đã giao."""
+    ct = _lay(db, ma_ctdh)
+    if trang_thai not in CheBienTT.ALL:  # RB1
+        raise NghiepVuError(f"Trạng thái chế biến phải thuộc {CheBienTT.ALL}")
+    hien_tai = CheBienTT.ALL.index(ct.TrangThaiCheBien)
+    muon_den = CheBienTT.ALL.index(trang_thai)
+    if muon_den != hien_tai + 1:  # RB6
+        raise NghiepVuError(f"Không thể chuyển từ \"{ct.TrangThaiCheBien}\" sang \"{trang_thai}\" "
+                            "(chỉ được đi tiến từng bước – RB6)")
+    ct.TrangThaiCheBien = trang_thai
+    return bep_repo.save(db, ct)
