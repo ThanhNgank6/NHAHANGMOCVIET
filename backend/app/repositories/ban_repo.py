@@ -28,3 +28,44 @@ def save(db: Session, ban: Ban) -> Ban:
     db.commit()
     db.refresh(ban)
     return ban
+
+# Xóa bàn trống chưa có dữ liệu liên quan
+# Thành viên: Phan Lê Mỹ Huyền
+def xoa_neu_trong(db, ma_ban):
+    from sqlalchemy import delete
+    from sqlalchemy.exc import IntegrityError
+    from app.constants import BanTT
+    from app.models import DatBan, DonHang
+
+    stmt = delete(Ban).where(
+        Ban.MaBan == ma_ban,
+        Ban.TrangThai == BanTT.TRONG,
+
+        # Không có lịch sử đặt bàn
+        ~select(DatBan.MaDB).where(
+            DatBan.MaBan == ma_ban
+        ).exists(),
+
+        # Không có lịch sử đơn hàng
+        ~select(DonHang.MaDH).where(
+            DonHang.MaBan == ma_ban
+        ).exists()
+    )
+
+    try:
+        result = db.execute(
+            stmt.execution_options(
+                synchronize_session=False
+            )
+        )
+
+        if result.rowcount != 1:
+            db.rollback()
+            return False
+
+        db.commit()
+        return True
+
+    except IntegrityError:
+        db.rollback()
+        return False

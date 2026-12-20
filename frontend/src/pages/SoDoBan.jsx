@@ -1,7 +1,7 @@
 // Hình 13 – Giao diện sơ đồ bàn. Dữ liệu: GET /ban, /don-hang, /mon-an, /dat-ban
 import { useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
-import api from "../api/client";
+import api, { errMsg } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { Err, Stat, Status, Tabs, chay, gio, homNay, maDH, tongDon, useApi, vnd } from "../components/ui";
 
@@ -31,7 +31,57 @@ export default function SoDoBan() {
   const laPV = ["Phục vụ", "Quản lý"].includes(user.VaiTro);
 
   const giaiPhong = () => chay(() => api.patch(`/ban/${sel.MaBan}/trang-thai`, { TrangThai: "Trống" }), setErr, bans.reload);
+// Chức năng xóa bàn - Phan Lê Mỹ Huyền
+const [dangXoa, setDangXoa] = useState(false);
 
+const xoaBan = async () => {
+  if (!sel || dangXoa) return;
+
+  // Chỉ quản lý được phép xóa bàn
+  if (user.VaiTro !== "Quản lý") {
+    setErr("Bạn không có quyền xóa bàn.");
+    return;
+  }
+
+  // Kiểm tra trạng thái bàn
+  if (sel.TrangThai !== "Trống") {
+    setErr("Chỉ được xóa bàn trống.");
+    return;
+  }
+
+  // Hiển thị hộp thoại xác nhận
+  const xacNhan = window.confirm(
+    'Bạn có chắc chắn muốn xóa ' +
+    sel.TenBan +
+    ' tại ' +
+    sel.ViTri +
+    ' không?'
+  );
+
+  if (!xacNhan) return;
+
+  try {
+    setDangXoa(true);
+    setErr("");
+
+    // Gọi API xóa bàn
+    await api.delete(`/ban/${sel.MaBan}`);
+
+    // Bỏ chọn bàn vừa xóa
+    setSelId(null);
+
+    // Tải lại danh sách bàn
+    await bans.reload();
+
+    window.alert("Xóa bàn thành công!");
+
+  } catch (error) {
+    setErr(errMsg(error));
+
+  } finally {
+    setDangXoa(false);
+  }
+};
   return (
     <div>
       <div className="bar"><Tabs items={tangs.map((t) => ({ k: t, label: t }))} value={tangHT} onChange={setTang} /></div>
@@ -65,6 +115,31 @@ export default function SoDoBan() {
           {sel && laPV && <button className="out wide" onClick={() => nav(don ? `/don-hang?sua=${don.MaDH}` : `/don-hang?ban=${sel.MaBan}`)}>+ Thêm món</button>}
           {sel && don && laTN && <button className="wide" onClick={() => nav(`/thanh-toan/${don.MaDH}`)}>Thanh toán</button>}
           {sel && laPV && sel.TrangThai !== "Trống" && <button className="out wide" onClick={giaiPhong}>Giải phóng bàn</button>}
+          {/* Xóa bàn - Chỉ dành cho quản lý */}
+          {sel && user.VaiTro === "Quản lý" && (<button
+    type="button"
+    className="out wide"
+    onClick={xoaBan}
+    disabled={
+      dangXoa || sel.TrangThai !== "Trống"
+    }
+    style={{
+      color: "#b42318",
+      borderColor: "#e8b4b4",
+      marginTop: "12px",
+      cursor:
+        dangXoa || sel.TrangThai !== "Trống"
+          ? "not-allowed"
+          : "pointer",
+      opacity:
+        dangXoa || sel.TrangThai !== "Trống"
+          ? 0.5
+          : 1
+    }}
+  >
+    {dangXoa ? "Đang xóa..." : "Xóa bàn"}
+  </button>
+)}
         </div>
       </div>
     </div>

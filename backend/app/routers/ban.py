@@ -30,3 +30,14 @@ def sua(ma_ban: int, data: BanIn, db: Session = Depends(get_db), _=Depends(requi
 def doi_trang_thai(ma_ban: int, data: BanTrangThaiIn, db: Session = Depends(get_db),
                    _=Depends(require_roles(VaiTro.PHUC_VU))):
     return ban_service.doi_trang_thai(db, ma_ban, data.TrangThai)
+
+# API xóa bàn - chỉ dành cho Quản lý
+# Thành viên: Phan Lê Mỹ Huyền
+
+@router.delete("/{ma_ban}")
+def xoa(
+    ma_ban: int,
+    db: Session = Depends(get_db),
+    _=Depends(require_roles())
+):
+    return ban_service.xoa_ban(db, ma_ban)
