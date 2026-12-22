@@ -2,9 +2,6 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
-os.environ["DATABASE_URL"] = "sqlite:///./test_mocviet.db"
-if os.path.exists("test_mocviet.db"):  # mỗi lần chạy test dùng CSDL sạch
-    os.remove("test_mocviet.db")
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -39,9 +36,11 @@ def test_chi_quan_ly_them_ban():
     assert client.post("/api/ban", json=body, headers=login("quanly")).status_code == 409
 
 
-def test_chua_cai_dat_tra_501():
+def test_danh_sach_hoa_don():
     r = client.get("/api/hoa-don", headers=login("thungan"))
-    assert r.status_code == 501
+
+    assert r.status_code == 200
+    assert isinstance(r.json(), list)
 
 
 def test_dang_nhap_tra_ve_ten_nv():
