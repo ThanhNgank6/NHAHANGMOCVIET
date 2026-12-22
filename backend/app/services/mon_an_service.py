@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 
-from app.constants import MonTT
+from app.constants import MonTT, VaiTro
 from app.errors import KhongTimThay, NghiepVuError, TrungLap
 from app.models import MonAn
 from app.repositories import mon_an_repo
@@ -59,11 +59,19 @@ def doi_trang_thai(db: Session, ma_mon: int, trang_thai: str, user) -> MonAn:
         raise KhongTimThay("Không tìm thấy món")
     if trang_thai not in MonTT.ALL:  # RB1
         raise NghiepVuError(f"Trạng thái món phải thuộc {MonTT.ALL}")
-    # TODO (ngày 3, RB18): Bếp chỉ được chuyển sang Tạm hết; Quản lý được đổi mọi trạng thái.
+    # RB18: Bếp chỉ được báo món đang bán thành Tạm hết
+    if user.VaiTro == VaiTro.BEP and not (mon.TrangThaiPhucVu == MonTT.DANG_BAN and trang_thai == MonTT.TAM_HET):
+        raise NghiepVuError("Bếp chỉ được báo Tạm hết", 403)
     mon.TrangThaiPhucVu = trang_thai
     return mon_an_repo.save(db, mon)
 
 
-def xoa(db: Session, ma_mon: int):
-    # TODO (ngày 3, RB18): nếu mon_an_repo.da_dung_trong_don thì không xóa, chỉ chuyển Ngừng bán.
-    raise NotImplementedError("TODO: mon_an_service.xoa (RB18 – ngày 3)")
+def xoa(db: Session, ma_mon: int) -> None:
+    mon = mon_an_repo.get(db, ma_mon)
+    if not mon:
+        raise KhongTimThay("Không tìm thấy món")
+    if mon_an_repo.da_dung_trong_don(db, ma_mon):  # RB18: chỉ ngừng bán
+        mon.TrangThaiPhucVu = MonTT.NGUNG_BAN
+        mon_an_repo.save(db, mon)
+    else:
+        mon_an_repo.delete(db, mon)

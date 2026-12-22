@@ -1,15 +1,18 @@
 from sqlalchemy.orm import Session
 
-from app.constants import CheBienTT, DonHangTT
+from app.constants import CheBienTT, DonHangTT, HinhThuc
 from app.errors import KhongTimThay, NghiepVuError, TrungLap  # noqa: F401
 from app.models import ChiTietDonHang
 from app.repositories import bep_repo
 
+def _cho_tra_tien(don) -> bool:
+    """RB12: đơn mang đi chưa thanh toán thì bếp chưa được làm."""
+    return don.HinhThuc == HinhThuc.MANG_DI and don.TrangThai != DonHangTT.DA_THANH_TOAN
+
 
 def danh_sach_phieu(db: Session) -> list[ChiTietDonHang]:
     # TODO (ngày 3, RB12): ẩn món của đơn MANG ĐI cho tới khi hóa đơn đã thanh toán.
-    return bep_repo.list_phieu(db)
-
+        return [ct for ct in bep_repo.list_phieu(db) if not _cho_tra_tien(ct.don_hang)]  # RB12
 
 def _lay(db: Session, ma_ctdh: int) -> ChiTietDonHang:
     ct = bep_repo.get_chi_tiet(db, ma_ctdh)
@@ -17,8 +20,9 @@ def _lay(db: Session, ma_ctdh: int) -> ChiTietDonHang:
         raise KhongTimThay("Không tìm thấy phiếu món")
     if ct.don_hang.TrangThai == DonHangTT.DA_HUY:
         raise NghiepVuError("Đơn đã hủy, không thể cập nhật món")
+    if _cho_tra_tien(ct.don_hang):
+        raise NghiepVuError("Đơn mang đi phải thanh toán trước khi chế biến (RB12)")
     return ct
-
 
 def tiep_nhan(db: Session, ma_ctdh: int) -> ChiTietDonHang:
     """UC04: tiếp nhận phiếu = chuyển 'Chờ chế biến' -> 'Đang chế biến'."""

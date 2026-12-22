@@ -19,16 +19,14 @@ export default function ThanhToan() {
   const [err, setErr] = useState("");
   const [xong, setXong] = useState(false);
 
-  // UC07: tìm hóa đơn của đơn, chưa có thì lập (RB13: mỗi đơn tối đa một hóa đơn)
+  // UC07: mở trang chỉ TÌM hóa đơn; bấm nút mới lập (RB13)
   useEffect(() => {
-    (async () => {
-      try {
-        const ds = (await api.get("/hoa-don")).data;
-        const co = ds.find((h) => h.MaDH === Number(id));
-        setHd(co || (await api.post(`/hoa-don/don-hang/${id}`)).data);
-      } catch (e) { setErr(errMsg(e)); }
-    })();
+    api.get("/hoa-don")
+      .then((r) => setHd(r.data.find((h) => h.MaDH === Number(id)) || null))
+      .catch((e) => setErr(errMsg(e)));
   }, [id]);
+
+  const lapHoaDon = () => chay(async () => setHd((await api.post(`/hoa-don/don-hang/${id}`)).data), setErr);
 
   const d = don.raw;
   const tamTinh = hd?.TamTinh ?? tongDon(d);
@@ -93,7 +91,9 @@ export default function ThanhToan() {
               </label>
             </>
           )}
-          <button className="wide" style={{ marginTop: 24 }} onClick={xacNhan}>Xác nhận đã nhận tiền</button>
+          {hd?.TrangThai === "Đã thanh toán" ? <p>Hóa đơn này đã thanh toán.</p>
+            : hd ? <button className="wide" style={{ marginTop: 24 }} onClick={xacNhan}>Xác nhận đã nhận tiền</button>
+            : <button className="wide" style={{ marginTop: 24 }} onClick={lapHoaDon}>Lập hóa đơn</button>}
           <button className="out wide" onClick={() => nav(-1)}>Quay lại</button>
         </div>
       </div>

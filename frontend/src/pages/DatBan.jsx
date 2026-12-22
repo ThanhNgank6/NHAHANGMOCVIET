@@ -80,7 +80,7 @@ function DatForm({ dat, bans, onClose, onDone }) {
 
     if (!giuNguyenGio && thoiGian < new Date()) {
       return setErr(
-        "Trùng lịch với bàn đã xác nhận "
+        "Giờ đến không được nằm trong quá khứ"
       );
     }
 

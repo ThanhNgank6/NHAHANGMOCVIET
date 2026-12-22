@@ -1,5 +1,6 @@
-from sqlalchemy.orm import Session
+from datetime import datetime, timedelta
 
+from sqlalchemy.orm import Session
 from app.constants import BanTT, CheBienTT, DonHangTT, HinhThuc, MonTT
 from app.errors import KhongTimThay, NghiepVuError, TrungLap  # noqa: F401
 from app.models import ChiTietDonHang, DonHang
@@ -69,6 +70,9 @@ def tao(db: Session, data, user) -> DonHang:
         thong_tin = (data.ThongTinNhanMon or "").strip()
         if not thong_tin:
             raise NghiepVuError("Đơn mang đi cần tên và số điện thoại người nhận")
+        ma_db = data.MaDB
+        if ma_db is None and ma_ban is not None:  # tự gắn lượt đặt vừa nhận bàn
+            ma_db = don_hang_repo.tim_dat_ban_da_nhan(db, ma_ban, datetime.now() - timedelta(hours=12))
 
     don = DonHang(MaBan=ma_ban, MaDB=data.MaDB, MaNV=user.MaNV, HinhThuc=data.HinhThuc,
                   TrangThai=DonHangTT.DANG_PHUC_VU, ThongTinNhanMon=thong_tin, GhiChu=data.GhiChu)

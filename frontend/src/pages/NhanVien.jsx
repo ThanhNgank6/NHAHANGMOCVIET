@@ -7,21 +7,21 @@ import { Err, Field, Modal, Stat, Status, Tabs, chay, maNV, useApi } from "../co
 const VAI_TRO = ["Quản lý", "Phục vụ", "Bếp", "Thu ngân"];
 const QUYEN = { "Quản lý": "toàn bộ chức năng", "Phục vụ": "sơ đồ bàn, đặt bàn, gọi món", "Bếp": "bếp, báo món tạm hết", "Thu ngân": "hóa đơn, thanh toán" };
 
-function ThemNV({ onClose, onDone }) {
-  const [f, setF] = useState({ TenNV: "", SDT: "", TenDangNhap: "", MatKhau: "", VaiTro: "Phục vụ" });
+function FormNV({ nv, onClose, onDone }) {
+  const [f, setF] = useState({ TenNV: nv?.TenNV || "", SDT: nv?.SDT || "", TenDangNhap: nv?.TenDangNhap || "", MatKhau: "", VaiTro: nv?.VaiTro || "Phục vụ" });
   const [err, setErr] = useState("");
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   return (
-    <Modal title="Thêm nhân viên" onClose={onClose}>
+    <Modal title={nv ? "Sửa nhân viên" : "Thêm nhân viên"}onClose={onClose}>
       <Field label="Họ tên"><input value={f.TenNV} onChange={set("TenNV")} /></Field>
       <Field label="Số điện thoại"><input value={f.SDT} onChange={set("SDT")} /></Field>
       <Field label="Tên đăng nhập"><input value={f.TenDangNhap} onChange={set("TenDangNhap")} /></Field>
-      <Field label="Mật khẩu (tối thiểu 6 ký tự)"><input type="password" value={f.MatKhau} onChange={set("MatKhau")} /></Field>
+      <Field label={nv ? "Mật khẩu mới (bắt buộc, tối thiểu 6 ký tự)" : "Mật khẩu (tối thiểu 6 ký tự)"}><input type="password" value={f.MatKhau} onChange={set("MatKhau")} /></Field>
       <Field label="Vai trò"><select value={f.VaiTro} onChange={set("VaiTro")}>{VAI_TRO.map((v) => <option key={v}>{v}</option>)}</select></Field>
       <Err msg={err} />
       <div className="bar" style={{ marginTop: 12, justifyContent: "flex-end" }}>
         <button className="out" onClick={onClose}>Hủy</button>
-        <button onClick={() => chay(() => api.post("/nhan-vien", f), setErr, onDone)}>Lưu</button>
+        <button onClick={() => chay(() => (nv ? api.put(`/nhan-vien/${nv.MaNV}`, f) : api.post("/nhan-vien", f)), setErr, onDone)}>Lưu</button>
       </div>
     </Modal>
   );
@@ -32,6 +32,7 @@ export default function NhanVien() {
   const nv = useApi("/nhan-vien");
   const [tab, setTab] = useState("Danh sách");
   const [them, setThem] = useState(false);
+  const [sua, setSua] = useState(null);
   const [selId, setSelId] = useState(null);
   const [vt, setVt] = useState("");
   const [err, setErr] = useState("");
@@ -82,6 +83,7 @@ export default function NhanVien() {
                     <input type="radio" style={{ width: "auto" }} checked={vt === v} onChange={() => setVt(v)} />{v}</label></p>
                 ))}
                 <p>Quyền: {QUYEN[vt]}</p>
+                <button className="out wide" onClick={() => setSua(cur)}>Sửa thông tin</button>
                 <button className="out wide" onClick={() => setSelId(null)}>Hủy</button>
                 <button className="wide" disabled={vt === cur.VaiTro} onClick={() => chay(() => api.patch(`/nhan-vien/${cur.MaNV}/vai-tro`, { VaiTro: vt }), setErr, nv.reload)}>Lưu phân quyền</button>
                 {cur.TrangThaiLamViec === 1 && <button className="danger wide" onClick={() => window.confirm(`Cho ${cur.TenNV} nghỉ việc?`) && chay(() => api.patch(`/nhan-vien/${cur.MaNV}/nghi-viec`), setErr, nv.reload)}>Cho nghỉ việc</button>}
@@ -90,7 +92,8 @@ export default function NhanVien() {
           </div>
         </div>
       )}
-      {them && <ThemNV onClose={() => setThem(false)} onDone={() => { setThem(false); nv.reload(); }} />}
+      {them && <FormNV onClose={() => setThem(false)} onDone={() => { setThem(false); nv.reload(); }} />}
+            {sua && <FormNV nv={sua} onClose={() => setSua(null)} onDone={() => { setSua(null); setSelId(null); nv.reload(); }} />}
     </div>
   );
 }

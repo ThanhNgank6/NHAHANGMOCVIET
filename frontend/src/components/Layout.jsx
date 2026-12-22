@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
@@ -30,8 +30,7 @@ export default function Layout() {
   const nav = useNavigate();
   const { pathname } = useLocation();
   const [q, setQ] = useState("");
-  const [mock, setMock] = useState(false);
-  useEffect(() => { const f = () => setMock(true); window.addEventListener("mock-used", f); return () => window.removeEventListener("mock-used", f); }, []);
+  
 
   const items = MENU.filter((m) => user.VaiTro === "Quản lý" || m.roles.includes(user.VaiTro));
   const title = pathname.startsWith("/thanh-toan") ? "Thanh toán" : MENU.find((m) => pathname.startsWith(m.to))?.label || "";
@@ -52,7 +51,6 @@ export default function Layout() {
           <input placeholder="Tìm bàn, đơn hàng, khách hàng..." value={q} onChange={(e) => setQ(e.target.value)} />
           <div className="me">{user.TenNV} · {user.VaiTro}</div>
         </header>
-        {mock && <div className="banner">Đang hiển thị dữ liệu mẫu vì backend chưa cài đặt hoặc chưa chạy. Khi API hoạt động, dữ liệu thật sẽ tự thay thế.</div>}
         <main className="content"><Outlet context={{ q: q.trim().toLowerCase() }} /></main>
       </div>
     </div>

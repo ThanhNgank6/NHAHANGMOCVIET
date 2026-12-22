@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from app.constants import BanTT
 from app.errors import KhongTimThay, NghiepVuError, TrungLap
 from app.models import Ban
-from app.repositories import ban_repo
+from app.repositories import ban_repo, dat_ban_repo
 from app.schemas.ban import BanIn
 
 
@@ -40,6 +40,9 @@ def doi_trang_thai(db: Session, ma_ban: int, trang_thai: str) -> Ban:
     # RB7: bàn đang phục vụ không được nhận thêm lượt nhận bàn khác
     if ban.TrangThai == BanTT.DANG_PHUC_VU and trang_thai == BanTT.DANG_PHUC_VU:
         raise NghiepVuError("Bàn đang phục vụ, không thể nhận thêm lượt khác")
+        # RB7: còn đơn chưa thanh toán thì không được đổi bàn sang trạng thái khác
+    if trang_thai != BanTT.DANG_PHUC_VU and dat_ban_repo.co_don_mo(db, ma_ban):
+        raise NghiepVuError("Bàn còn đơn chưa thanh toán, không thể giải phóng (RB7)", 409)
     ban.TrangThai = trang_thai
     return ban_repo.save(db, ban)
 

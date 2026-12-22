@@ -1,20 +1,29 @@
-"""[Thành viên C] UC06 ThanhToan – ràng buộc liên quan: RB2, RB15, RB16
-    TẦNG TRUY CẬP DỮ LIỆU: chỉ truy vấn/ghi DB. Xem repositories/ban_repo.py làm mẫu.
-"""
-from sqlalchemy.orm import Session  # noqa: F401
+"""UC06 – truy cập dữ liệu thanh toán."""
+from sqlalchemy import func, select
+
+from app.constants import ThanhToanTT
+from app.models import ThanhToan
 
 
 def list_theo_hoa_don(db, ma_hd):
-    raise NotImplementedError("TODO: thanh_toan_repo.list_theo_hoa_don")
+    return list(db.scalars(select(ThanhToan).where(ThanhToan.MaHD == ma_hd).order_by(ThanhToan.MaTT)))
+
 
 def get(db, ma_tt):
-    raise NotImplementedError("TODO: thanh_toan_repo.get")
+    return db.get(ThanhToan, ma_tt)
+
 
 def tong_thanh_cong(db, ma_hd):
-    raise NotImplementedError("TODO: thanh_toan_repo.tong_thanh_cong")
+    q = select(func.coalesce(func.sum(ThanhToan.SoTien), 0)).where(
+        ThanhToan.MaHD == ma_hd, ThanhToan.TrangThai == ThanhToanTT.THANH_CONG)
+    return db.scalar(q)
+
 
 def add(db, tt):
-    raise NotImplementedError("TODO: thanh_toan_repo.add")
+    db.add(tt)
+    db.flush()  # chưa commit: service commit một lần cho cả giao dịch
+    return tt
+
 
 def save(db):
-    raise NotImplementedError("TODO: thanh_toan_repo.save")
+    db.commit()

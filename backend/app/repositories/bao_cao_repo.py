@@ -1,8 +1,11 @@
-"""[Thành viên C] UC10 ThongKeBaoCaoDoanhThu – ràng buộc liên quan: RB14, RB15
-    TẦNG TRUY CẬP DỮ LIỆU: chỉ truy vấn/ghi DB. Xem repositories/ban_repo.py làm mẫu.
-"""
-from sqlalchemy.orm import Session  # noqa: F401
+﻿"""UC10 – truy vấn dữ liệu báo cáo."""
+from sqlalchemy import select
+from sqlalchemy.orm import selectinload
+
+from app.constants import HoaDonTT
+from app.models import HoaDon
 
 
-def doanh_thu_theo_ngay(db, tu, den):
-    raise NotImplementedError("TODO: bao_cao_repo.doanh_thu_theo_ngay")
+def hoa_don_da_thanh_toan(db):
+    q = select(HoaDon).options(selectinload(HoaDon.thanh_toan)).where(HoaDon.TrangThai == HoaDonTT.DA_TT)
+    return list(db.scalars(q))

@@ -3,9 +3,29 @@ import { useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import api, { errMsg } from "../api/client";
 import { useAuth } from "../context/AuthContext";
-import { Err, Stat, Status, Tabs, chay, gio, homNay, maDH, tongDon, useApi, vnd } from "../components/ui";
+import { Err, Field, Modal, Stat, Status, Tabs, chay, gio, homNay, maDH, tongDon, useApi, vnd } from "../components/ui";
+
+function BanForm({ ban, onClose, onDone }) {
+  const [f, setF] = useState({ TenBan: ban?.TenBan || "", ViTri: ban?.ViTri || "Tầng 1", SucChua: ban?.SucChua || 4 });
+  const [err, setErr] = useState("");
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const luu = () => {
+    const body = { ...f, SucChua: Number(f.SucChua) };
+    chay(() => (ban ? api.put(`/ban/${ban.MaBan}`, body) : api.post("/ban", body)), setErr, onDone);
+  };
+  return (
+    <Modal title={ban ? "Sửa bàn" : "Thêm bàn"} onClose={onClose}>
+      <Field label="Tên bàn"><input value={f.TenBan} onChange={set("TenBan")} /></Field>
+      <Field label="Vị trí"><input value={f.ViTri} onChange={set("ViTri")} /></Field>
+      <Field label="Sức chứa"><input type="number" min="1" value={f.SucChua} onChange={set("SucChua")} /></Field>
+      <Err msg={err} />
+      <div className="bar" style={{ marginTop: 12, justifyContent: "flex-end" }}><button className="out" onClick={onClose}>Hủy</button><button onClick={luu}>Lưu</button></div>
+    </Modal>
+  );
+}
 
 export default function SoDoBan() {
+  const [form, setForm] = useState(null); // null | "moi" | bàn đang sửa
   const nav = useNavigate();
   const { user } = useAuth();
   const { q } = useOutletContext();
@@ -84,7 +104,7 @@ const xoaBan = async () => {
 };
   return (
     <div>
-      <div className="bar"><Tabs items={tangs.map((t) => ({ k: t, label: t }))} value={tangHT} onChange={setTang} /></div>
+      <div className="bar"><Tabs items={tangs.map((t) => ({ k: t, label: t }))} value={tangHT} onChange={setTang} />{user.VaiTro === "Quản lý" && <button className="push" onClick={() => setForm("moi")}>+ Thêm bàn</button>}</div>
       <div className="stats">
         <Stat label="Doanh thu" value={vnd(doanhThu)} />
         <Stat label="Đơn hàng" value={homNayDH.length} />
@@ -115,6 +135,7 @@ const xoaBan = async () => {
           {sel && laPV && <button className="out wide" onClick={() => nav(don ? `/don-hang?sua=${don.MaDH}` : `/don-hang?ban=${sel.MaBan}`)}>+ Thêm món</button>}
           {sel && don && laTN && <button className="wide" onClick={() => nav(`/thanh-toan/${don.MaDH}`)}>Thanh toán</button>}
           {sel && laPV && sel.TrangThai !== "Trống" && <button className="out wide" onClick={giaiPhong}>Giải phóng bàn</button>}
+          {sel && user.VaiTro === "Quản lý" && <button className="out wide" onClick={() => setForm(sel)}>Sửa bàn</button>}
           {/* Xóa bàn - Chỉ dành cho quản lý */}
           {sel && user.VaiTro === "Quản lý" && (<button
     type="button"
@@ -142,6 +163,7 @@ const xoaBan = async () => {
 )}
         </div>
       </div>
+      {form && <BanForm ban={form === "moi" ? null : form} onClose={() => setForm(null)} onDone={() => { setForm(null); bans.reload(); }} />}
     </div>
   );
 }

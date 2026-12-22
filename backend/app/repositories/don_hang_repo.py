@@ -1,7 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from app.models import ChiTietDonHang, DonHang
+from app.models import ChiTietDonHang, DatBan, DonHang
 
 
 def list_filter(db: Session, trang_thai: str | None) -> list[DonHang]:
@@ -52,3 +52,12 @@ def save(db: Session) -> None:
 def delete_chi_tiet(db: Session, ct: ChiTietDonHang) -> None:
     db.delete(ct)
     db.commit()
+
+
+def tim_dat_ban_da_nhan(db: Session, ma_ban: int, tu_luc) -> int | None:
+    """Lượt đặt Đã nhận bàn gần đây của bàn mà chưa có đơn nào."""
+    q = (select(DatBan.MaDB)
+         .where(DatBan.MaBan == ma_ban, DatBan.TrangThai == "Đã nhận bàn", DatBan.NgayGioDen >= tu_luc,
+                ~select(DonHang.MaDH).where(DonHang.MaDB == DatBan.MaDB).exists())
+         .order_by(DatBan.NgayGioDen.desc()).limit(1))
+    return db.scalar(q)
