@@ -25,6 +25,10 @@ class DonHang(Base):
 
     __table_args__ = (
         CheckConstraint(in_list("HinhThuc", HT.ALL), name="ck_dh_hinhthuc"),  # RB1
+        CheckConstraint(
+            "(HinhThuc = 'Tại bàn' AND MaBan IS NOT NULL)"
+            " OR (HinhThuc = 'Mang đi' AND MaBan IS NULL AND MaDB IS NULL AND ThongTinNhanMon IS NOT NULL)",
+            name="ck_dh_ban_theo_hinhthuc"),
         CheckConstraint(in_list("TrangThai", DonHangTT.ALL), name="ck_dh_tt"),  # RB1
     )
 

@@ -21,7 +21,7 @@ class MonAn(Base):
     TenMon: Mapped[str] = mapped_column(String(100), nullable=False)
     DonGia: Mapped[int] = mapped_column(Integer, nullable=False)  # đơn vị: đồng
     TrangThaiPhucVu: Mapped[str] = mapped_column(String(20), default=MonTT.DANG_BAN, nullable=False)
-    NhomMon: Mapped[str | None] = mapped_column(String(50))
+    NhomMon: Mapped[str] = mapped_column(String(50), default="Khác", nullable=False)
 
     thuc_don = relationship("ThucDon")
 

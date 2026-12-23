@@ -1,4 +1,4 @@
-﻿"""UC07 LapHoaDon – RB13, RB14, RB16, RB17."""
+"""UC07 LapHoaDon – RB13, RB14, RB16, RB17."""
 
 from decimal import Decimal, ROUND_HALF_UP
 
@@ -63,6 +63,7 @@ def lap(db: Session, ma_dh: int, user):
         MaDH=don.MaDH,
         MaNV=user.MaNV,
         TamTinh=int(tam_tinh),
+        ThueSuat=vat_rate * 100,
         ThueVAT=int(thue_vat),
         TongTien=int(tong_tien),
         TrangThai=HoaDonTT.CHUA_TT,

@@ -12,5 +12,6 @@ class KhachHang(Base):
     Email: Mapped[str | None] = mapped_column(String(100))
 
     __table_args__ = (
-        CheckConstraint("length(SDT) = 10 AND SDT LIKE '0%'", name="ck_kh_sdt"),  # RB3
+        CheckConstraint("length(SDT) = 10 AND SDT NOT GLOB '*[^0-9]*' AND SDT LIKE '0%'", name="ck_kh_sdt"),  # RB3
+        CheckConstraint("Email IS NULL OR Email LIKE '%_@_%._%'", name="ck_kh_email"),
     )
