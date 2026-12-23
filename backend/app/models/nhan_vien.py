@@ -18,5 +18,5 @@ class NhanVien(Base):
     __table_args__ = (
         CheckConstraint(in_list("VaiTro", VT.ALL), name="ck_nv_vaitro"),  # RB1
         CheckConstraint("TrangThaiLamViec IN (0, 1)", name="ck_nv_tt"),  # RB1
-        CheckConstraint("length(SDT) = 10 AND SDT LIKE '0%'", name="ck_nv_sdt"),  # RB3
+        CheckConstraint("length(SDT) = 10 AND SDT NOT GLOB '*[^0-9]*' AND SDT LIKE '0%'", name="ck_nv_sdt"),  # RB3
     )

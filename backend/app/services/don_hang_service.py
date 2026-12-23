@@ -74,7 +74,7 @@ def tao(db: Session, data, user) -> DonHang:
         if ma_db is None and ma_ban is not None:  # tự gắn lượt đặt vừa nhận bàn
             ma_db = don_hang_repo.tim_dat_ban_da_nhan(db, ma_ban, datetime.now() - timedelta(hours=12))
 
-    don = DonHang(MaBan=ma_ban, MaDB=data.MaDB, MaNV=user.MaNV, HinhThuc=data.HinhThuc,
+    don = DonHang(MaBan=ma_ban, MaDB=data.MaDB if ma_ban is not None else None, MaNV=user.MaNV, HinhThuc=data.HinhThuc,
                   TrangThai=DonHangTT.DANG_PHUC_VU, ThongTinNhanMon=thong_tin, GhiChu=data.GhiChu)
     for item in data.ChiTiet:
         mon = _mon_dang_ban(db, item.MaMon)  # RB9
